@@ -1,0 +1,128 @@
+{
+  "algorithm": "1.0",
+  "archive": "dump-2026-12-15.210342Z.zip",
+  "archiveSha256": "3a537c772b25d7a8c2d5e7d9805a9034106986c2533ec4af6c5e41f0c12aee65",
+  "awardCards": 479,
+  "distinctBangumi": 869,
+  "emptyPages": 2,
+  "groups": {
+    "2008": {
+      "auto": 6
+    },
+    "2009": {
+      "auto": 7
+    },
+    "2010": {
+      "auto": 52,
+      "manual": 2
+    },
+    "2011": {
+      "auto": 14,
+      "manual": 1
+    },
+    "2012": {
+      "auto": 14,
+      "name": 1
+    },
+    "2013": {
+      "auto": 16
+    },
+    "2014": {
+      "ambiguous": 1,
+      "auto": 14,
+      "name": 1,
+      "work": 1
+    },
+    "2015": {
+      "ambiguous": 1,
+      "auto": 18,
+      "manual": 1
+    },
+    "2016": {
+      "ambiguous": 3,
+      "auto": 15,
+      "manual": 1
+    },
+    "2017": {
+      "ambiguous": 3,
+      "auto": 19,
+      "manual": 1
+    },
+    "2018": {
+      "ambiguous": 3,
+      "auto": 19,
+      "manual": 2
+    },
+    "2019": {
+      "ambiguous": 2,
+      "auto": 21
+    },
+    "2020": {
+      "ambiguous": 2,
+      "auto": 37,
+      "manual": 1
+    },
+    "2021": {
+      "auto": 40,
+      "work": 1
+    },
+    "2022": {
+      "auto": 17
+    },
+    "2023": {
+      "auto": 25,
+      "manual": 1
+    },
+    "2024": {
+      "ambiguous": 1,
+      "auto": 26
+    },
+    "2025": {
+      "ambiguous": 1,
+      "auto": 28
+    },
+    "2026": {
+      "ambiguous": 1,
+      "auto": 12,
+      "manual": 1
+    },
+    "all": {
+      "ambiguous": 19,
+      "auto": 856,
+      "manual": 13,
+      "name": 4,
+      "work": 12
+    },
+    "current": {
+      "ambiguous": 19,
+      "auto": 792,
+      "manual": 11,
+      "name": 3,
+      "work": 12
+    },
+    "honors": {
+      "ambiguous": 10,
+      "auto": 239,
+      "manual": 8,
+      "name": 1,
+      "work": 2
+    },
+    "nominations": {
+      "ambiguous": 16,
+      "auto": 644,
+      "manual": 8,
+      "name": 1,
+      "work": 2
+    },
+    "results": {
+      "ambiguous": 19,
+      "auto": 649,
+      "manual": 10,
+      "name": 2,
+      "work": 12
+    }
+  },
+  "pages": 39,
+  "schema": 1,
+  "season": 2026
+}

@@ -44,7 +44,7 @@ def validate_overrides(rows, people, chars):
 def build(pages, works, chars, digest, previous, corrections):
     people, teams = roster(pages)
     old = previous.get("forward", {})
-    if set(old) - people.keys():
+    if (set(old) | set(previous.get("quarantine", {}))) - people.keys():
         raise ValueError("previous identity disappeared; review input or migrate explicitly")
     overrides = validate_overrides(corrections, people, chars)
     forward, unresolved, local = {}, {}, {}
@@ -68,7 +68,10 @@ def build(pages, works, chars, digest, previous, corrections):
     print("Evaluated", len(pending), "reused", len(people) - len(pending))
     for key, row in sorted(people.items()):
         ids, hits = evidence[key]["ids"], evidence[key]["hits"]
-        cid, status = decide(ids, hits, old.get(key), overrides.get(key))
+        prior = old.get(key)
+        if key in previous.get("quarantine", {}):
+            prior = {"id": previous["quarantine"][key], "method": "auto"}
+        cid, status = decide(ids, hits, prior, overrides.get(key))
         if status == "conflict":
             # Keep the previous decision in quarantine, never silently reassign.
             unresolved[key] = {"reason": status, "previous": cid}
@@ -84,9 +87,12 @@ def build(pages, works, chars, digest, previous, corrections):
         if row["groups"] & {"results", "nominations"}:
             groups["current"][status] += 1
         local[key] = [row["display"], sorted(row["groups"]), status, cid, ids, hits]
-    for key, entry in previous.get("quarantine", {}).items():
-        if key not in overrides and forward.get(key, {}).get("id") != entry:
-            raise ValueError("quarantined identity requires review")
+    for alias, members in previous.get("lookup", {}).items():
+        if alias.startswith("asset-") and lookup.get(alias) != members:
+            raise ValueError("asset retired or reassigned; review identity")
+    for key, members in previous.get("teams", {}).items():
+        if teams.get(key) != members:
+            raise ValueError("team membership changed")
     if any(len([v for v in row["aliases"] if v.startswith("asset-")]) > 1 for row in people.values()):
         raise ValueError("same bilingual label on multiple asset identities")
     if any(len(v) > 1 for k, v in lookup.items() if k.startswith("asset-")):
@@ -115,13 +121,10 @@ def main():
         name, digest = read(CACHE / "active.json")
         path = CACHE / name
         works, chars = catalog(path, digest)
-    pages = {}
-    files = sorted(CACHE.glob("season-*.json"))
-    if not any(p.stem == f"season-{args.year}" for p in files):
+    current = CACHE / f"season-{args.year}.json"
+    if not current.is_file():
         raise ValueError("missing current season")
-    for p in files:
-        if int(p.stem.split("-")[1]) <= args.year:
-            pages.update(read(p))
+    pages = read(current)
     previous = read(DATA / "mapping.json", {})
     docs = build(pages, works, chars, digest, previous, read(DATA / "overrides.json"))
     stats = docs["stats"]

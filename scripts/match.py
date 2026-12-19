@@ -17,7 +17,7 @@ def roster(pages):
     people, teams = {}, defaultdict(list)
     for path, pairs in pages.items():
         for cn, jp in pairs:
-            if not all(norm(x[i]) for x in (cn, jp) for i in (2,)) or not all(norm(x[1][0]) for x in (cn, jp)):
+            if not all(norm(x[2]) and norm(x[1][0]) for x in (cn, jp)):
                 raise ValueError("missing name or work")
             key = identity("i", jp[1][0], jp[2], cn[1][0], cn[2])
             row = people.setdefault(key, dict(names=set(), titles=set(), aliases=set(), groups=set(),

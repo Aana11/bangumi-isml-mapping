@@ -82,7 +82,16 @@ def collect(year, resume=False):
         if not policy.can_fetch("*", url):
             raise ValueError("robots restriction")
         time.sleep(1.2)
-        r = requests.get(url, timeout=35, allow_redirects=False)
+        for attempt in range(3):
+            try:
+                r = requests.get(url, timeout=35, allow_redirects=False)
+                if r.status_code not in (502, 503, 504):
+                    break
+            except (requests.Timeout, requests.ConnectionError):
+                if attempt == 2:
+                    raise
+            if attempt < 2:
+                time.sleep(5 * (attempt + 1))
         if r.status_code != 200:
             raise ValueError(f"HTTP {r.status_code} on {path}")
         return BeautifulSoup(r.content, "html.parser", from_encoding="utf-8")
@@ -110,6 +119,9 @@ def collect(year, resume=False):
             raise ValueError("empty " + path)
         if len(cn) != len(jp) or any(a[0] != b[0] or a[3:] != b[3:] for a, b in zip(cn, jp)):
             raise ValueError("language mismatch " + path)
+        if "nomination_period" in path:
+            for x in cn + jp:
+                x[0] = "/".join(x[0].split("/")[:2])
         out[path] = list(zip(cn, jp))
         pending.write_text(json.dumps(out, ensure_ascii=False), "utf8")
         print(path.split("/")[-1], len(cn), flush=True)

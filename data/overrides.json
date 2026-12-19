@@ -76,5 +76,143 @@
     "key": "i-c9a8229de8293c7599b1faaa67bb6497",
     "reason": "primary-persona",
     "subject": 240038
+  },
+  {
+    "id": 12261,
+    "key": "i-0f58c30d6db378eb079f0ebafb14b375",
+    "reason": "visual-variant",
+    "subject": 290
+  },
+  {
+    "id": 53208,
+    "key": "i-1df258e8f905c36ec0029ac2b84d4de9",
+    "reason": "stage-identity",
+    "subject": 269534
+  },
+  {
+    "id": 46580,
+    "key": "i-27d179900d5bed65fd4a493c538d76c2",
+    "reason": "primary-spelling",
+    "subject": 193378
+  },
+  {
+    "id": 38176,
+    "key": "i-419bfdce6513d4bea632ed9f0b5e64d9",
+    "reason": "roman-number",
+    "subject": 443831
+  },
+  {
+    "id": 74986,
+    "key": "i-45be378dffacf629275f76255ccb2f57",
+    "reason": "stage-identity",
+    "subject": 455206
+  },
+  {
+    "id": 195399,
+    "key": "i-488b7459002a99f3a735b17fe6f7d358",
+    "reason": "primary-persona",
+    "subject": 486347
+  },
+  {
+    "id": 202201,
+    "key": "i-5ca103ea22d622b3a5f9e669a6da8fbb",
+    "reason": "primary-persona",
+    "subject": 611077
+  },
+  {
+    "id": 154995,
+    "key": "i-6649b1a490331f0e4420fbf721f017b1",
+    "reason": "animated-variant",
+    "subject": 416777
+  },
+  {
+    "id": 29849,
+    "key": "i-6757ea97a557712df1942e63ddfa0a77",
+    "reason": "primary-persona",
+    "subject": 109378
+  },
+  {
+    "id": 10596,
+    "key": "i-6b03d82342499bddedbf1f42aa1783df",
+    "reason": "primary-spelling",
+    "subject": 290
+  },
+  {
+    "id": 14149,
+    "key": "i-732fa94fccc6e393ae72bb651df9921a",
+    "reason": "primary-persona",
+    "subject": 10639
+  },
+  {
+    "id": 1227,
+    "key": "i-79e5bac58fbdb4d718aa66e4882d9f07",
+    "reason": "visual-variant",
+    "subject": 290
+  },
+  {
+    "id": 3216,
+    "key": "i-988a6f5233a7bf0aef4a0438d590ca45",
+    "reason": "primary-spelling",
+    "subject": 290
+  },
+  {
+    "id": 13245,
+    "key": "i-a4472b67aee7fd42ab5e380eba6dbdc6",
+    "reason": "original-series",
+    "subject": 50
+  },
+  {
+    "id": 133295,
+    "key": "i-b6e77e48fc5eb566ce2862e796e05946",
+    "reason": "series-entry",
+    "subject": 487716
+  },
+  {
+    "id": 132479,
+    "key": "i-c7780be0ec531f554a0fd696d627bb88",
+    "reason": "stage-alias",
+    "subject": 454684
+  },
+  {
+    "id": 15498,
+    "key": "i-cf62c8c07e85cb136d505570ae6f83d9",
+    "reason": "visual-alias",
+    "subject": 23685
+  },
+  {
+    "id": 221966,
+    "key": "i-cfcc7906ab19f46bac5c57277acf3bfb",
+    "reason": "transformation-alias",
+    "subject": 611077
+  },
+  {
+    "id": 196621,
+    "key": "i-d27af3b578b845cfcc1fe0c8b4144a58",
+    "reason": "title-prefix",
+    "subject": 544020
+  },
+  {
+    "id": 57372,
+    "key": "i-d8ef8bbcfd3542b4177814eed2263a03",
+    "reason": "corrected-translation",
+    "subject": 278826
+  },
+  {
+    "id": 61511,
+    "key": "i-e2fdfca189451322c2dd5f72ccacb330",
+    "reason": "visual-variant",
+    "subject": 255526
+  },
+  {
+    "id": 60459,
+    "key": "i-e7b3772acbc49a4265456280003f4129",
+    "reason": "original-series",
+    "subject": 235612
+  },
+  {
+    "id": 273,
+    "key": "i-ebbeb33a83c453bf72ce0534e47b65d3",
+    "reason": "visual-variant",
+    "subject": 290
   }
 ]

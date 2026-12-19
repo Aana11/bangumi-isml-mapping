@@ -40,7 +40,11 @@ jobs:
           python -m scripts.update
           python -m unittest discover -s tests -v
           cp data/manifest.json "$RUNNER_TEMP/first.json"
-          python -m scripts.update --offline
+          if [ -f .cache/active.json ]; then
+            python -m scripts.update --offline
+          else
+            python -c "from scripts.update import check_manifest, DATA; check_manifest(DATA)"
+          fi
           cmp "$RUNNER_TEMP/first.json" data/manifest.json
           python -m unittest discover -s tests -v
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -90,4 +94,8 @@ jobs:
             fi
             git diff --exit-code "$tag" HEAD -- data/manifest.json data/mapping.json data/unmatched.json data/stats.json
             gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" data/{manifest,mapping,unmatched,stats}.json --verify-tag --title "Mapping v1 · ${commit:0:10}" --notes "ID index only. See README for sources and licensing."
+            gh release download "$tag" --dir "$RUNNER_TEMP/released"
+            for f in manifest mapping stats unmatched; do
+              cmp "data/$f.json" "$RUNNER_TEMP/released/$f.json"
+            done
           fi

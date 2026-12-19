@@ -15,13 +15,21 @@ CACHE.mkdir(exist_ok=True)
 LATEST = "https://raw.githubusercontent.com/bangumi/Archive/master/aux/latest.json"
 
 
-def archive():
+def latest():
     r = requests.get(LATEST, timeout=30)
     r.raise_for_status()
     info = r.json()
     name = info["name"]
     if not re.fullmatch(r"dump-\d{4}-\d\d-\d\d\.\d+Z\.zip", name):
         raise ValueError("unexpected archive")
+    if not re.fullmatch("sha256:[0-9a-f]{64}", info["digest"]) or info["size"] <= 0:
+        raise ValueError("invalid archive metadata")
+    return info
+
+
+def archive(info=None):
+    info = info or latest()
+    name = info["name"]
     target = CACHE / name
     if not target.exists():
         with requests.get("https://github.com/bangumi/Archive/releases/download/archive/" + name,
@@ -70,12 +78,25 @@ def extract(b, path):
     return rows
 
 
-def collect(year, resume=False):
+def season(home):
+    # The active charter disambiguates links retained from older seasons.
+    paths = [a["href"].split("?")[0] for a in home.select("a[href]")]
+    def years(pattern):
+        return {int(m[1]) for p in paths if (m := re.fullmatch(pattern, p))}
+    rules = years(r"/rules/(20[0-9]{2})/charter/?")
+    stats = years(r"/statistics/(20[0-9]{2})/[^/]+/default/?")
+    active = rules & stats
+    if len(active) != 1:
+        raise ValueError("missing or ambiguous active season")
+    return active.pop()
+
+
+def collect(year=None, resume=False, previous=None):
     robots = requests.get(HOST + "/robots.txt", timeout=30)
     robots.raise_for_status()
     policy = urllib.robotparser.RobotFileParser()
     policy.parse(robots.text.splitlines())
-    prefix = f"/statistics/{year}/"
+
 
     def fetch(path, lang):
         url = HOST + path + "?lang=" + lang
@@ -100,17 +121,30 @@ def collect(year, resume=False):
         return sorted({a["href"] for a in b.select("a[href]") if a["href"].startswith(start)
                        and "?" not in a["href"]})
 
-    stages = links(fetch("/", "zh_hans"), prefix)
+    home = fetch("/", "zh_hans")
+    detected = season(home)
+    if detected != season(fetch("/", "ja")) or year not in (None, detected):
+        raise ValueError("season mismatch")
+    if previous and detected not in (previous, previous + 1):
+        raise ValueError("season rollback or gap")
+    year = detected
+    prefix = f"/statistics/{year}/"
+    stages = links(home, prefix)
     if not stages:
         raise ValueError("season navigation missing")
     pages = ["/gallery"]
     for stage in stages:
         if stage.endswith("/default"):
-            pages.extend(p for p in links(fetch(stage, "zh_hans"), stage[:-7]) if p != stage)
+            children = [p for p in links(fetch(stage, "zh_hans"), stage[:-7]) if p != stage]
+            if not children:
+                raise ValueError("empty stage navigation")
+            pages.extend(children)
     out = {}
     pending = CACHE / f"pending-{year}.json"
     if resume and pending.exists():
         out = json.loads(pending.read_text("utf8"))
+    if not set(out) <= set(pages):
+        raise ValueError("stale resume data")
     for path in dict.fromkeys(pages):
         if path in out:
             continue
@@ -125,7 +159,10 @@ def collect(year, resume=False):
         out[path] = list(zip(cn, jp))
         pending.write_text(json.dumps(out, ensure_ascii=False), "utf8")
         print(path.split("/")[-1], len(cn), flush=True)
+    if not any(rows for path, rows in out.items() if path != "/gallery"):
+        raise ValueError("no participants yet")
     pending.replace(CACHE / f"season-{year}.json")
+    return year
 
 
 if __name__ == "__main__":

@@ -18,13 +18,19 @@ class Tests(unittest.TestCase):
         m = json.loads((data / "mapping.json").read_bytes())
         stats = json.loads((data / "stats.json").read_bytes())
         missing = json.loads((data / "unmatched.json").read_bytes())["entries"]
-        self.assertEqual(set(m), {"schema", "forward", "reverse", "lookup", "teams", "quarantine"})
+        self.assertEqual(set(m), {"schema", "forward", "reverse", "lookup", "teams", "quarantine", "checks", "seasons"})
         self.assertEqual(m["schema"], 1)
         keys = set(m["forward"]) | set(missing)
         self.assertFalse(set(missing) & set(m["forward"]))
         self.assertEqual(len(keys), sum(stats["groups"]["all"].values()))
         self.assertEqual(set(m["reverse"]), {str(v["id"]) for v in m["forward"].values()})
         self.assertEqual(len(m["reverse"]), stats["distinctBangumi"])
+        self.assertTrue(set(m["checks"]) <= keys)
+        self.assertTrue(all(re.fullmatch("[0-9a-f]{64}", v) for v in m["checks"].values()))
+        for y, members in m["seasons"].items():
+            self.assertEqual(members, sorted(set(members)))
+            self.assertTrue(set(members) <= keys)
+        self.assertEqual(len(m["seasons"][str(stats["season"])]), sum(stats["groups"]["current"].values()))
         for k in keys:
             self.assertRegex(k, "^i-[a-f0-9]{32}$")
         for group in ["teams", "lookup"]:

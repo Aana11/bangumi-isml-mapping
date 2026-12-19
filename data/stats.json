@@ -1,9 +1,9 @@
 {
-  "algorithm": "1.0",
+  "algorithm": "1.1",
   "archive": "dump-2026-12-15.210342Z.zip",
   "archiveSha256": "3a537c772b25d7a8c2d5e7d9805a9034106986c2533ec4af6c5e41f0c12aee65",
   "awardCards": 479,
-  "distinctBangumi": 869,
+  "distinctBangumi": 892,
   "emptyPages": 2,
   "groups": {
     "2008": {
@@ -22,49 +22,43 @@
     },
     "2012": {
       "auto": 14,
-      "name": 1
+      "manual": 1
     },
     "2013": {
       "auto": 16
     },
     "2014": {
-      "ambiguous": 1,
       "auto": 14,
-      "name": 1,
+      "manual": 2,
       "work": 1
     },
     "2015": {
-      "ambiguous": 1,
       "auto": 18,
-      "manual": 1
-    },
-    "2016": {
-      "ambiguous": 3,
-      "auto": 15,
-      "manual": 1
-    },
-    "2017": {
-      "ambiguous": 3,
-      "auto": 19,
-      "manual": 1
-    },
-    "2018": {
-      "ambiguous": 3,
-      "auto": 19,
       "manual": 2
     },
+    "2016": {
+      "auto": 15,
+      "manual": 4
+    },
+    "2017": {
+      "auto": 19,
+      "manual": 4
+    },
+    "2018": {
+      "auto": 19,
+      "manual": 5
+    },
     "2019": {
-      "ambiguous": 2,
-      "auto": 21
+      "auto": 21,
+      "manual": 2
     },
     "2020": {
-      "ambiguous": 2,
       "auto": 37,
-      "manual": 1
+      "manual": 3
     },
     "2021": {
       "auto": 40,
-      "work": 1
+      "manual": 1
     },
     "2022": {
       "auto": 17
@@ -74,55 +68,93 @@
       "manual": 1
     },
     "2024": {
-      "ambiguous": 1,
-      "auto": 26
+      "auto": 26,
+      "manual": 1
     },
     "2025": {
       "ambiguous": 1,
       "auto": 28
     },
     "2026": {
-      "ambiguous": 1,
       "auto": 12,
-      "manual": 1
+      "manual": 2
     },
     "all": {
-      "ambiguous": 19,
+      "ambiguous": 2,
       "auto": 856,
-      "manual": 13,
-      "name": 4,
-      "work": 12
+      "manual": 36,
+      "name": 2,
+      "work": 8
     },
     "current": {
-      "ambiguous": 19,
+      "ambiguous": 2,
       "auto": 792,
-      "manual": 11,
-      "name": 3,
-      "work": 12
+      "manual": 33,
+      "name": 2,
+      "work": 8
     },
     "honors": {
-      "ambiguous": 10,
+      "ambiguous": 1,
       "auto": 239,
-      "manual": 8,
-      "name": 1,
-      "work": 2
+      "manual": 19,
+      "work": 1
     },
     "nominations": {
-      "ambiguous": 16,
+      "ambiguous": 2,
       "auto": 644,
-      "manual": 8,
-      "name": 1,
-      "work": 2
+      "manual": 24,
+      "name": 1
     },
     "results": {
-      "ambiguous": 19,
+      "ambiguous": 2,
       "auto": 649,
-      "manual": 10,
-      "name": 2,
-      "work": 12
+      "manual": 32,
+      "name": 1,
+      "work": 8
     }
   },
+  "pageSizes": {
+    "079f0aa481b46981173ffc455f4f365d3b13df74f384a3180f75dcf43d654751": 165,
+    "17c199fd61631df0739bc090900b41db1157e1b1e95ae39b7dd32d94c018ef9d": 400,
+    "18399e7dc3d87023251c823a7b07a801c94ebfd158d95228646968a85b694cfe": 65,
+    "238e2021e11d63d1b6e157424e27bb48f62280c44337841a6a1f651003e2b60f": 196,
+    "2660dadadce985bd732f79699a9d74613aa445f990139fdb12f888fdda7255b5": 196,
+    "303dfcfe1c00308d9dcedb35cb95ab41a4cef09b8110ef90b176813d44a450b1": 196,
+    "3585c85b1f86ff859800aeea2d3459abb9da72dc001a6579dfd38104233b3930": 164,
+    "3587f001f67a709528e9253ee48d3f9b990eddac362f7fa50c46dd5e51814f69": 197,
+    "40a130825afd8dc27ec1a4ab5ba16a90998722d4ef7002d2f648dc2d5f6b86e7": 165,
+    "477a110058d250754579ede893a9b29ee43f80081abe89706680b31081291d23": 196,
+    "53ed0a8201b16a3395d2fea35f852527d887c143817992781c2f7841bcb888de": 30,
+    "5e95789fce9972948cf8e884f72892bcf89b5fbc97d3e09976bb16fd3ac3b3a0": 193,
+    "61769d21735ef8f33d9559e8f3cc6da56cc2b9c7912b4056a661d6f54afaf547": 164,
+    "62d872f442d48c2aa3de8adc935f1548e386e86c8d4cda82c4da274fbd08cca2": 196,
+    "6a6b7c8d7ba276a4e762ffd4b18df8bdeb6528934c51b6df04ed85de9c85a8df": 196,
+    "6bf4a8dacf76deeeeeb294676db75192828e0ca359c93d5bb340e5ea02a61140": 196,
+    "6c9e775bfd7e181e486f854ead51a2cad3a54ccf92ace0ff95d7e17774ceb62c": 165,
+    "7159d082853d66038da8aa333ee016f01517e43ae35d0808dd6174611d320608": 164,
+    "74e9801a501dd09a05d8d3cb15432070f8f4a8f6c9c94c83f1ca34e50a07a2f3": 0,
+    "7c1cbca018f8a3b78f1ff77b752ecd2c5c71b9001425da64aa8f03a6d1dcfe40": 164,
+    "82ff6569a85d48326ebccb406797629b5da5d98f05fa5647a0bfe7e3b5392dcf": 196,
+    "8f8a00f9d2d04b0d8487ee7718b2f9f11f541b1cb8325f2c33ad0d1f57df8ef3": 164,
+    "9194d76052e7f72a9c6ae5d7811dd7a07e14e49111a8adfc563e0b9d5f88ed9d": 164,
+    "97d6dde1132ea076da8411889ec726b19f6ede9c99cba7b060564ae9739441c0": 164,
+    "9baacbca2ef0fabb8845c1175f2e2604d7b9c5368b371d78e1942eb9fc2368fc": 165,
+    "9dedbaff1805187aab8b380066e81f50681f521ddff8afe313fe7f4f926bdf70": 68,
+    "bb402ade4423f2c6c529cc5ee8784ccd8283288eeadbf3f07a9cad934d07af69": 196,
+    "cb2401774476ceed19db0f0ce38eacd3f4f4eebc2a522b554fbf388286bdf73c": 196,
+    "cdd92560f5553c55db1bd2ebb3d0c12e1e7fdd835016e632e2a17f9eb667e510": 196,
+    "cefc9280473cc4449592a4c2724fdcc6b9729bd2b8528a8530bbf392b3d4a713": 199,
+    "dca4be23aaf8a55cc455bfe2c268a1e8b65d24188d0cd6d4914ed271483efc31": 164,
+    "e32e279612d88cef20e445d4f6c73f317529f6d290efcee3700f522c5294c1bd": 196,
+    "e468ff42e77be643e0727283808640c9c56ecd814111f2c22b23551e11a43ef0": 0,
+    "e6f076eda3fd8b36a8add77a2b852977b476fe1575af192f9b023fe3eb167e86": 77,
+    "eb7438a1d0eb8749ae795a339ffcce70b795e84746c66af9f90f13212c6ffdd3": 28,
+    "ebd0a88f556757f28b7fac038e2d3655e95809ec15ed9ee0df5af3394f551734": 165,
+    "ee630ba0815567307b8a718a3ca5d1ed219381f25af6f11cce0d59ba934ba0ca": 196,
+    "ef8f61d48cac5d18ccfb1ec98a8d936d676d8ef33b399f9827a04dd7a7f92396": 37
+  },
   "pages": 39,
+  "receipt": "219af2560aff7f4d12f8806f95aefab50dd19402ab8a4810eb45f6d6e779c088",
   "schema": 1,
   "season": 2026
 }

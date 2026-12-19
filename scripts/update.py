@@ -8,10 +8,11 @@ from pathlib import Path
 
 from .catalog import catalog
 from .match import roster, candidates, decide
-from .sources import CACHE, archive, collect
+from .sources import CACHE, archive, collect, latest
+from .history import check_manifest, fingerprint, guard, history, rules
 
 DATA = Path("data")
-ENGINE = "1.0"
+ENGINE = "1.1"
 
 
 def read(path, default=None):
@@ -41,24 +42,30 @@ def validate_overrides(rows, people, chars):
     return out
 
 
-def build(pages, works, chars, digest, previous, corrections):
+def build(pages, works, chars, digest, previous, corrections, year=0, missing=None):
     people, teams = roster(pages)
     old = previous.get("forward", {})
-    if (set(old) | set(previous.get("quarantine", {}))) - people.keys():
-        raise ValueError("previous identity disappeared; review input or migrate explicitly")
-    overrides = validate_overrides(corrections, people, chars)
+    missing = missing or {}
+    seasons, retired = history(people, previous, missing, year)
+    overrides = validate_overrides(corrections, people.keys() | retired, chars)
     forward, unresolved, local = {}, {}, {}
     reverse, lookup = defaultdict(list), defaultdict(list)
     groups = defaultdict(Counter)
     # Local, non-public evidence cache. Re-evaluate only new or changed identities.
     cached = read(CACHE / "evidence.json", {})
     evidence = {}
-    revision = hashlib.sha256(Path("scripts/match.py").read_bytes()).hexdigest()
+    revision = rules()
+    checks = {}
+    reused = set()
     pending = {}
     for key, row in people.items():
         stamp = hashlib.sha256(encode([digest, revision, sorted(row["names"]), sorted(row["titles"])]).encode()).hexdigest()
+        checks[key] = stamp
         if cached.get(key, {}).get("stamp") == stamp:
             evidence[key] = cached[key]
+        elif (previous.get("checks", {}).get(key) == stamp and
+              old.get(key, {}).get("method") == "auto" and str(old[key]["id"]) in chars):
+            reused.add(key)
         else:
             pending[key] = row
             evidence[key] = {"stamp": stamp}
@@ -67,11 +74,17 @@ def build(pages, works, chars, digest, previous, corrections):
             evidence[key].update(ids=ids, hits=hits)
     print("Evaluated", len(pending), "reused", len(people) - len(pending))
     for key, row in sorted(people.items()):
-        ids, hits = evidence[key]["ids"], evidence[key]["hits"]
+        if key in reused:
+            ids, hits = [], {}
+        else:
+            ids, hits = evidence[key]["ids"], evidence[key]["hits"]
         prior = old.get(key)
         if key in previous.get("quarantine", {}):
             prior = {"id": previous["quarantine"][key], "method": "auto"}
-        cid, status = decide(ids, hits, prior, overrides.get(key))
+        if key in reused and key not in overrides:
+            cid, status = prior["id"], "auto"
+        else:
+            cid, status = decide(ids, hits, prior, overrides.get(key))
         if status == "conflict":
             # Keep the previous decision in quarantine, never silently reassign.
             unresolved[key] = {"reason": status, "previous": cid}
@@ -87,7 +100,36 @@ def build(pages, works, chars, digest, previous, corrections):
         if row["groups"] & {"results", "nominations"}:
             groups["current"][status] += 1
         local[key] = [row["display"], sorted(row["groups"]), status, cid, ids, hits]
+    # Frozen season identities have no current labels. Never invent new evidence.
+    for key in sorted(retired):
+        prior = old.get(key)
+        if key in overrides:
+            cid, status = decide([], {}, prior, overrides[key])
+        elif prior:
+            if prior["method"] == "manual":
+                raise ValueError("missing historical override")
+            cid = prior["id"]
+            status = "auto" if str(cid) in chars else "conflict"
+        else:
+            status = missing[key]["reason"]
+            cid = missing[key].get("previous")
+        if status == "conflict":
+            unresolved[key] = {"reason": status, "previous": cid}
+        elif cid:
+            forward[key] = {"id": cid, "method": status}
+            reverse[str(cid)].append(key)
+        else:
+            unresolved[key] = {"reason": status}
+        groups["historicalOnly"][status] += 1
+        groups["all"][status] += 1
+    for members in reverse.values():
+        members.sort()
+    alumni = {k for y, keys in seasons.items() if int(y) < year for k in keys}
     for alias, members in previous.get("lookup", {}).items():
+        for key in members:
+            if key in retired or (key in alumni and alias.startswith("asset-") and
+                                  not any(a.startswith("asset-") for a in people[key]["aliases"])):
+                lookup[alias] = sorted(set(lookup[alias]) | {key})
         if alias.startswith("asset-") and lookup.get(alias) != members:
             raise ValueError("asset retired or reassigned; review identity")
     for key, members in previous.get("teams", {}).items():
@@ -97,7 +139,7 @@ def build(pages, works, chars, digest, previous, corrections):
         raise ValueError("same bilingual label on multiple asset identities")
     if any(len(v) > 1 for k, v in lookup.items() if k.startswith("asset-")):
         raise ValueError("asset identity collision")
-    mapping = dict(schema=1, forward=forward, reverse=reverse, lookup=lookup, teams=teams,
+    mapping = dict(schema=1, seasons=seasons, checks=checks, forward=forward, reverse=reverse, lookup=lookup, teams=teams,
                    quarantine={k: v["previous"] for k, v in unresolved.items() if v["reason"] == "conflict"})
     stats = dict(schema=1, algorithm=ENGINE, archiveSha256=digest, groups=groups,
                  distinctBangumi=len(reverse), pages=len(pages), emptyPages=sum(not v for v in pages.values()),
@@ -107,34 +149,42 @@ def build(pages, works, chars, digest, previous, corrections):
     return {"mapping": mapping, "stats": stats, "unmatched": dict(schema=1, entries=unresolved)}
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--year", type=int, default=2026)
-    args = parser.parse_args()
-    if not args.offline:
-        collect(args.year)
-        path, digest = archive()
-        works, chars = catalog(path, digest)
-        (CACHE / "active.json").write_text(encode([path.name, digest]), "utf8")
-    else:
+def update(offline=False, year=None):
+    old = read(DATA / "stats.json", {})
+    if old:
+        check_manifest(DATA)
+    if offline:
+        year = year or old["season"]
         name, digest = read(CACHE / "active.json")
         path = CACHE / name
-        works, chars = catalog(path, digest)
-    current = CACHE / f"season-{args.year}.json"
-    if not current.is_file():
-        raise ValueError("missing current season")
-    pages = read(current)
+    else:
+        year = collect(year, previous=old.get("season"))
+        info = latest()
+        name, digest = info["name"], info["digest"][7:]
+    if old.get("archive", "") > name:
+        raise ValueError("archive rollback")
+    pages = read(CACHE / f"season-{year}.json")
+    sizes = guard(year, pages, old)
+    corrections = read(DATA / "overrides.json")
+    receipt = fingerprint([rules(), year, name, digest, pages, corrections])
+    if not offline and old.get("receipt") == receipt and old.get("archiveSha256") == digest:
+        print("Verified unchanged inputs; skipped Archive download and matching")
+        return
+    if not offline:
+        path, digest = archive(info)
+    works, chars = catalog(path, digest)
     previous = read(DATA / "mapping.json", {})
-    docs = build(pages, works, chars, digest, previous, read(DATA / "overrides.json"))
+    missing = read(DATA / "unmatched.json", {"entries": {}})["entries"]
+    docs = build(pages, works, chars, digest, previous, corrections, year, missing)
     stats = docs["stats"]
-    stats.update(archive=path.name, season=args.year)
-    old = read(DATA / "stats.json", {})
-    if any(stats[k] < old.get(k, 0) for k in ("awardCards", "pages")):
-        raise ValueError("source coverage decreased")
-    previous_keys = set(read(DATA / "unmatched.json", {"entries": {}})["entries"])
-    if previous_keys - docs["unmatched"]["entries"].keys() - docs["mapping"]["forward"].keys():
-        raise ValueError("unresolved identity disappeared")
+    stats.update(archive=name, season=year, pageSizes=sizes, receipt=receipt)
+    if stats["awardCards"] < old.get("awardCards", 0):
+        raise ValueError("award coverage decreased")
+    for y, counts in old.get("groups", {}).items():
+        if y.isdigit() and sum(stats["groups"].get(y, {}).values()) < sum(counts.values()):
+            raise ValueError("award identity loss")
+    if not offline:
+        (CACHE / "active.json").write_text(encode([name, digest]), "utf8")
     manifest = {"schema": 1, "files": {}}
     for name, doc in docs.items():
         raw = encode(doc).encode()
@@ -145,4 +195,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--year", type=int, help="Require this active season")
+    args = parser.parse_args()
+    update(args.offline, args.year)

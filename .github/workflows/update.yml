@@ -84,5 +84,10 @@ jobs:
           if [ "$RELEASE" = true ]; then
             commit=$(git log -1 --format=%H -- data/manifest.json)
             tag="mapping-v1-$commit"
-            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" data/{manifest,mapping,unmatched,stats}.json --target "$commit" --title "Mapping v1 · ${commit:0:10}" --notes "ID index only. See README for sources and licensing."
+            if ! git rev-parse --quiet --verify "refs/tags/$tag"; then
+              git push origin "HEAD:refs/tags/$tag"
+              git fetch origin "refs/tags/$tag:refs/tags/$tag"
+            fi
+            git diff --exit-code "$tag" HEAD -- data/manifest.json data/mapping.json data/unmatched.json data/stats.json
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" data/{manifest,mapping,unmatched,stats}.json --verify-tag --title "Mapping v1 · ${commit:0:10}" --notes "ID index only. See README for sources and licensing."
           fi

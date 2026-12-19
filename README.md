@@ -70,6 +70,6 @@ python -m scripts.update --offline
 
 同一工作目录以 Archive 摘要、匹配代码、姓名和作品证据决定增量重算。新 runner 首次全量构建，之后离线重放。周更 Archive 变化时全库重新核验，手工确认优先，不因新候选改写已确认 ID。换届时先验证新页面与上一届留存身份，按贡献指南迁移。不能把缺页当成角色退赛或删除。
 
-只核验已提交快照时勾选 snapshot_only，跳过上游采集。发布时手动勾选 publish，或设置仓库变量 PUBLISH_DATA_RELEASES=true。版本标签为 mapping-v1-加最近一次清单变更的完整提交哈希。同版不重复发布。兼容字段新增保持主版本，不兼容调整升级 schema 和标签前缀。旧提交与 Release 可供回滚。
+只核验已提交快照时勾选 snapshot_only，跳过上游采集。发布时手动勾选 publish，或设置仓库变量 PUBLISH_DATA_RELEASES=true。版本标签为 mapping-v1-加最近一次清单变更的完整提交哈希。标签指向首次发布该份数据的已验证 main 提交，可能包含数据生成后的文档与工具改进。同版不重复发布。兼容字段新增保持主版本，不兼容调整升级 schema 和标签前缀。旧提交与 Release 可供回滚。
 
 [字段与算法](FORMAT.md) · [贡献指南](CONTRIBUTING.md) · [首次验证](VALIDATION.md)

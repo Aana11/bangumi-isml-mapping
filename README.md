@@ -11,6 +11,12 @@ Independent, bidirectional International Saimoe League → Bangumi character ind
 - [Bangumi Archive](https://github.com/bangumi/Archive) 的 Wiki 由用户贡献，遵循 [Bangumi 版权声明](https://bgm.tv/about/copyright) 的 CC BY-SA 与第三方权利限制，版本按来源适用。本项目用姓名及出演关系计算 ID 关联，未转载 Wiki 正文。
 - [ISML 宪章](https://internationalsaimoe.moe/rules/2026/constitution)未明确授予批量转载。仅发布自行计算的身份指纹、ID 关系、状态和汇总，不发布原始名单、姓名、作品文本、头像、票数或网页。指纹可由公开信息重算，不能当成保密技术。未获得 ISML 对原始资料的再分发许可，项目许可也不授予此类权利。请按来源条款使用，有异议可提交 Issue。
 
+## 当前维护方式
+
+[下载最新稳定映射](https://github.com/Aana11/bangumi-isml-mapping/releases/latest/download/mapping.json) · [校验清单](https://github.com/Aana11/bangumi-isml-mapping/releases/latest/download/manifest.json) · [待核项](https://github.com/Aana11/bangumi-isml-mapping/releases/latest/download/unmatched.json) · [统计](https://github.com/Aana11/bangumi-isml-mapping/releases/latest/download/stats.json)
+
+2026-12-19 二次复核新增 23 个校正。904 个去重身份中自动关联 856 个、维护者校正 36 个，合计 892 个（98.67%）。另有 12 个暂不公开关联。最新数字以同一 Release 的统计为准。检查摘要后再切换本地版本，不一致时保留上一版并重取同一标签下的文件。
+
 ## 第一次全量验证
 
 2026-12-19，使用 2026-12-15 的 Archive。此表是首次实验记录。后续覆盖见 [stats.json](data/stats.json)，逐年数字在 groups 下。
@@ -68,8 +74,10 @@ python -m scripts.update --offline
 
 [GitHub Actions](.github/workflows/update.yml) 每周三 UTC 01:27（北京 09:27）检查周更，手动 Run workflow 可随时补跑。校正文件推入 main 也触发。PR 只跑离线测试。在线任务只在 main 执行，不保存上游缓存为 Actions 产物，写权限仅交给独立发布任务。只提交四个指定 JSON，输出相同则不产生提交。
 
-同一工作目录以 Archive 摘要、匹配代码、姓名和作品证据决定增量重算。新 runner 首次全量构建，之后离线重放。周更 Archive 变化时全库重新核验，手工确认优先，不因新候选改写已确认 ID。换届时先验证新页面与上一届留存身份，按贡献指南迁移。不能把缺页当成角色退赛或删除。
+赛季由中日两版首页的年度章程和统计导航共同确定。支持同季更新和相邻赛季切换，不依赖公历年份。新赛季尚无参赛者、两种语言不同步、来源回退或同季缺页时保留已发布版本并报告失败。可用 --year 断言预期赛季。历史参与从首次全量采集的 2026 赛季开始，2008–2025 仅覆盖画廊荣誉。
 
-只核验已提交快照时勾选 snapshot_only，跳过上游采集。发布时手动勾选 publish，或设置仓库变量 PUBLISH_DATA_RELEASES=true。版本标签为 mapping-v1-加最近一次清单变更的完整提交哈希。标签指向首次发布该份数据的已验证 main 提交，可能包含数据生成后的文档与工具改进。同版不重复发布。兼容字段新增保持主版本，不兼容调整升级 schema 和标签前缀。旧提交与 Release 可供回滚。
+跨任务直接复用通过清单校验的公开索引。上游、规则及校正均未改变时跳过 Archive ZIP 和匹配，仍读取官网公开名单和 Archive 元数据。新身份沿用已有的角色证据摘要，Archive 变化时重核当前可见角色。纯历史身份保留旧关系并检查角色号存在性。未将原始名单或 Archive 上传为 Actions 缓存。首次本地运行恰好命中快照时不会建立离线目录；如需完整本地复核，见贡献指南。
+
+只核验已提交快照时勾选 snapshot_only，跳过上游采集。仓库已启用 PUBLISH_DATA_RELEASES=true，定时更新和手动更新均自动发布有变化的数据。手动勾选 publish 可在未设置变量的复用仓库中发布。发布任务会下载全部四份附件做字节比对。版本标签为 mapping-v1-加最近一次清单变更的完整提交哈希。标签指向首次发布该份数据的已验证 main 提交，可能包含数据生成后的文档与工具改进。同版不重复发布。兼容字段新增保持主版本，不兼容调整升级 schema 和标签前缀。旧提交与 Release 可供回滚。
 
 [字段与算法](FORMAT.md) · [贡献指南](CONTRIBUTING.md) · [首次验证](VALIDATION.md)

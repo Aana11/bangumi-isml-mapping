@@ -7,7 +7,7 @@
 |文件|内容|
 |---|---|
 |manifest.json|schema、files，下列三份 JSON 的原始字节 SHA-256。不要重新格式化后再校验。|
-|mapping.json|schema、forward、reverse、lookup、teams、quarantine。|
+|mapping.json|schema、forward、reverse、lookup、teams、quarantine、seasons、checks。|
 |unmatched.json|schema、entries。键为项目身份，值为 reason 和可选 previous。|
 |stats.json|schema、algorithm、archive、archiveSha256、season、awardCards、pages、emptyPages、distinctBangumi 和 groups。|
 |overrides.json|版本控制的输入数组，不是下游 API。|
@@ -36,3 +36,10 @@
 2. 用 Bangumi Archive 的 character.jsonlines、subject.jsonlines、subject-characters.jsonlines 构建倒排索引。取主名、中文名、可解析的别名及斜线分隔的并列名。只用未标记 nsfw 的动画与游戏作为作品证据。此筛选不替代使用方的内容审核。
 3. 角色名称须精确规范化命中，再核对该角色真实出演过的作品。保留多个出演关系，标题去除开头剧场版标记，赛事标题可去掉系列后缀。完整相等或长度至少四字符的系列前缀才支持。仅一个有作品支持的角色才能自动通过。简称、跨媒体或别名碰撞仍可能产生误差，未做模糊强配。
 4. 校正要求档案中有相应角色和作品关联。校正优先于自动推断。自动匹配改变时隔离，不能静默切换。旧身份丢失、组合变化、校正失效、来源页数或荣誉数下降均阻断发布。追溯可用 git log -p -- data/overrides.json 及 git log -S 身份键 -- data/mapping.json。
+
+## 跨季留存与跨任务复用（算法 1.1）
+
+- mapping.seasons 以赛季字符串为键，值为该季提名及结果身份键的去重有序数组。同一身份可出现在多季。画廊按年度另计。groups.current 只计当前赛季，historicalOnly 只计当前名单和画廊中均不可见的历史身份。all 为累计去重并集。不能将年度画廊数量当成当年参赛数。
+- mapping.checks 为当前可见身份的证据指纹。stats.receipt 覆盖规则、上游页面投影、赛季、Archive 版本与摘要、校正表。stats.pageSizes 以页面路径摘要记录当前季席位数。同季拒绝丢页、行数减少及身份消失；相邻换届独立建立新基线，继续检查旧荣誉和组合成员。
+- 纯历史身份即使没有原始姓名也保留 lookup、正反向关联、待核和冲突。旧自动角色号从 Archive 消失时隔离，不自动改选；旧人工校正仍需有效出演关系。重返当前来源时重算证据。历史校正可以提交新的显式决定。
+- 任务间不共享未授权输入。完整命中时先核对 manifest，无须下载大包。部分命中时，规则及 Archive 均未变、证据指纹相同且旧 ID 仍存在的自动项可复用，待核项和冲突重新计算，人工项重新校验。原始 ZIP 及中间候选仅留在本机或临时 runner。

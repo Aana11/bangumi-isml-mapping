@@ -1,10 +1,10 @@
 {
   "algorithm": "1.1",
-  "archive": "dump-2026-12-15.210342Z.zip",
-  "archiveSha256": "3a537c772b25d7a8c2d5e7d9805a9034106986c2533ec4af6c5e41f0c12aee65",
+  "archive": "dump-2026-12-22.210341Z.zip",
+  "archiveSha256": "a1f1b5bbaf14646d9d36e6b184608dc23d4fa165820d57c08fb890dbae503029",
   "awardCards": 479,
-  "distinctBangumi": 892,
-  "emptyPages": 2,
+  "distinctBangumi": 896,
+  "emptyPages": 3,
   "groups": {
     "2008": {
       "auto": 6
@@ -81,14 +81,14 @@
     },
     "all": {
       "ambiguous": 2,
-      "auto": 856,
+      "auto": 860,
       "manual": 36,
       "name": 2,
       "work": 8
     },
     "current": {
       "ambiguous": 2,
-      "auto": 792,
+      "auto": 796,
       "manual": 33,
       "name": 2,
       "work": 8
@@ -107,7 +107,7 @@
     },
     "results": {
       "ambiguous": 2,
-      "auto": 649,
+      "auto": 653,
       "manual": 32,
       "name": 1,
       "work": 8
@@ -140,12 +140,14 @@
     "97d6dde1132ea076da8411889ec726b19f6ede9c99cba7b060564ae9739441c0": 164,
     "9baacbca2ef0fabb8845c1175f2e2604d7b9c5368b371d78e1942eb9fc2368fc": 165,
     "9dedbaff1805187aab8b380066e81f50681f521ddff8afe313fe7f4f926bdf70": 68,
+    "b227395303859dcb5f08ac8beb572757fd9d9d2119b31e9a2976e51598ef13eb": 0,
     "bb402ade4423f2c6c529cc5ee8784ccd8283288eeadbf3f07a9cad934d07af69": 196,
     "cb2401774476ceed19db0f0ce38eacd3f4f4eebc2a522b554fbf388286bdf73c": 196,
     "cdd92560f5553c55db1bd2ebb3d0c12e1e7fdd835016e632e2a17f9eb667e510": 196,
     "cefc9280473cc4449592a4c2724fdcc6b9729bd2b8528a8530bbf392b3d4a713": 199,
     "dca4be23aaf8a55cc455bfe2c268a1e8b65d24188d0cd6d4914ed271483efc31": 164,
     "e32e279612d88cef20e445d4f6c73f317529f6d290efcee3700f522c5294c1bd": 196,
+    "e4015fba9c4224f8635492abaa3261baa6023871de30f18c6fdf424596dcd5c3": 196,
     "e468ff42e77be643e0727283808640c9c56ecd814111f2c22b23551e11a43ef0": 0,
     "e6f076eda3fd8b36a8add77a2b852977b476fe1575af192f9b023fe3eb167e86": 77,
     "eb7438a1d0eb8749ae795a339ffcce70b795e84746c66af9f90f13212c6ffdd3": 28,
@@ -153,8 +155,8 @@
     "ee630ba0815567307b8a718a3ca5d1ed219381f25af6f11cce0d59ba934ba0ca": 196,
     "ef8f61d48cac5d18ccfb1ec98a8d936d676d8ef33b399f9827a04dd7a7f92396": 37
   },
-  "pages": 39,
-  "receipt": "219af2560aff7f4d12f8806f95aefab50dd19402ab8a4810eb45f6d6e779c088",
+  "pages": 41,
+  "receipt": "ebbc8a6b68ebf40108d5ba58e4e3c0543d46b37c758e07fe2af70e449a21f00a",
   "schema": 1,
   "season": 2026
 }

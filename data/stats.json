@@ -3,7 +3,7 @@
   "archive": "dump-2026-12-29.210402Z.zip",
   "archiveSha256": "22c3875b0bed602e41e8ecdda6a45694bce3f8e26a82e004c4f18456d1059e03",
   "awardCards": 479,
-  "distinctBangumi": 928,
+  "distinctBangumi": 931,
   "emptyPages": 1,
   "groups": {
     "2008": {
@@ -54,8 +54,7 @@
     },
     "2020": {
       "auto": 36,
-      "conflict": 1,
-      "manual": 3
+      "manual": 4
     },
     "2021": {
       "auto": 40,
@@ -63,7 +62,7 @@
     },
     "2022": {
       "auto": 15,
-      "conflict": 2
+      "manual": 2
     },
     "2023": {
       "auto": 25,
@@ -84,39 +83,34 @@
     "all": {
       "ambiguous": 4,
       "auto": 892,
-      "conflict": 3,
-      "manual": 36,
+      "manual": 39,
       "name": 2,
       "work": 13
     },
     "current": {
       "ambiguous": 4,
       "auto": 830,
-      "conflict": 3,
-      "manual": 33,
+      "manual": 36,
       "name": 2,
       "work": 13
     },
     "honors": {
       "ambiguous": 1,
       "auto": 237,
-      "conflict": 2,
-      "manual": 19,
+      "manual": 21,
       "work": 1
     },
     "nominations": {
       "ambiguous": 4,
       "auto": 675,
-      "conflict": 3,
-      "manual": 24,
+      "manual": 27,
       "name": 1,
       "work": 3
     },
     "results": {
       "ambiguous": 3,
       "auto": 703,
-      "conflict": 3,
-      "manual": 33,
+      "manual": 36,
       "name": 2,
       "work": 13
     }
@@ -166,7 +160,7 @@
     "ef8f61d48cac5d18ccfb1ec98a8d936d676d8ef33b399f9827a04dd7a7f92396": 37
   },
   "pages": 43,
-  "receipt": "5bb6220ce4f45985d181fce1ce338fad0622078bf8c3623c8acc1a9669ba10f2",
+  "receipt": "2d3160ac76112bf68d20cebebccc0fd7713766eb6d82311e4d7de83148c085e3",
   "schema": 1,
   "season": 2026
 }

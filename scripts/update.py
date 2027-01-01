@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .catalog import catalog
-from .match import roster, candidates, decide
+from .match import roster, candidates, decide, carry_renamed
 from .sources import CACHE, archive, collect, latest
 from .history import check_manifest, fingerprint, guard, history, rules
 
@@ -43,7 +43,7 @@ def validate_overrides(rows, people, chars):
 
 
 def build(pages, works, chars, digest, previous, corrections, year=0, missing=None):
-    people, teams = roster(pages)
+    people, teams = carry_renamed(*roster(pages), previous)
     old = previous.get("forward", {})
     missing = missing or {}
     seasons, retired = history(people, previous, missing, year)

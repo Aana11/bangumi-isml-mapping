@@ -138,6 +138,50 @@ class Pipeline(unittest.TestCase):
         with self.assertRaises(ValueError):
             extract(bad, path)
 
+    def test_official_rename_keeps_canonical_identity(self):
+        from scripts.match import roster, carry_renamed
+        p = "/statistics/2026/stage/1"
+        def pair(cn, jp, w, asset):
+            return [["1", [cn], "Work", asset, ""], ["1", [jp], w, asset, ""]]
+        original = pair("甲", "A", "Original work", "45")
+        current = pair("甲", "A", "Corrected work", "45")
+        old = identity("i", "A", "Original work", "甲", "Work")
+        new = identity("i", "A", "Corrected work", "甲", "Work")
+        asset = identity("asset", "45")
+        shared = identity("label", "甲", "Work")
+        old_label = identity("label", "A", "Original work")
+        new_label = identity("label", "A", "Corrected work")
+        prior = {"lookup": {asset: [old], shared: [old], old_label: [old]}}
+        people, _ = carry_renamed(*roster({p: [current]}), prior)
+        self.assertEqual(set(people), {old})
+        self.assertTrue({asset, shared, old_label, new_label} <= people[old]["aliases"])
+        for candidate, existing in [
+            (pair("乙", "B", "New work", "45"), prior),
+            (pair("甲", "A", "Corrected work", ""), prior),
+            (current, {"lookup": {asset: [old, "other"], shared: [old]}}),
+            (current, {"lookup": {asset: [old], shared: [old, "other"]}}),
+        ]:
+            before, _ = roster({p: [candidate]})
+            unchanged, _ = carry_renamed(*roster({p: [candidate]}), existing)
+            self.assertEqual(before.keys(), unchanged.keys())
+        # The ordinary candidate/reconciliation pipeline must retain the same
+        # Bangumi assignment and historical key across an online/offline rebuild.
+        with tempfile.TemporaryDirectory() as temp, patch("scripts.update.CACHE", Path(temp)):
+            pages = {"/gallery": [member("Winner", "1")], p: [original]}
+            works = {"1": ["Work", "Original work", "Corrected work"],
+                     "2": ["Test"]}
+            chars = {"16237": [["甲", "A"], ["1"]], "7": [["Winner"], ["2"]]}
+            before = build(pages, works, chars, "a", {}, [], 2026)
+            pages[p] = [current]
+            after = build(pages, works, chars, "a", before["mapping"], [], 2026)
+            index = after["mapping"]
+            self.assertEqual(index["forward"][old]["id"], 16237)
+            self.assertNotIn(new, index["forward"])
+            self.assertEqual(index["lookup"][new_label], [old])
+            self.assertEqual(index["lookup"][old_label], [old])
+            self.assertEqual(index["seasons"], before["mapping"]["seasons"])
+            self.assertEqual(build(pages, works, chars, "a", index, [], 2026), after)
+
     def test_ambiguous_alias(self):
         alias = identity("label", "AA", "B")
         self.assertNotEqual(alias, identity("label", "A", "AB"))

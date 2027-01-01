@@ -45,6 +45,55 @@ def roster(pages):
     return people, {identity("team", n): ids for n, ids in teams.items() if len(ids) > 1}
 
 
+def carry_renamed(people, teams, previous):
+    """Keep a canonical key across a confirmed official label correction.
+
+    An existing avatar identity alone is not enough: at least one complete
+    name+series label must also uniquely identify the same previous key.
+    Only a single newly observed key may succeed a previous key per update.
+    """
+    lookup = previous.get("lookup", {})
+    known = {key for keys in lookup.values() for key in keys}
+    successors = defaultdict(list)
+    for key, row in people.items():
+        if key in known:
+            continue
+        assets = [alias for alias in row["aliases"] if alias.startswith("asset-")]
+        if len(assets) != 1:
+            continue
+        targets = lookup.get(assets[0], [])
+        if len(targets) != 1:
+            continue
+        target = targets[0]
+        if not any(alias.startswith("label-") and lookup.get(alias) == [target]
+                   for alias in row["aliases"]):
+            continue
+        # Do not hide a reassigned asset if the old label still points at a
+        # different avatar in this batch.
+        if target in people:
+            target_assets = {a for a in people[target]["aliases"] if a.startswith("asset-")}
+            if target_assets - set(assets):
+                continue
+        successors[target].append(key)
+    renamed = {}
+    for target, keys in successors.items():
+        if len(keys) != 1:
+            continue
+        key = keys[0]
+        row = people.pop(key)
+        canonical = people.setdefault(target, row)
+        for field in ("names", "titles", "aliases", "groups"):
+            canonical[field].update(row[field])
+        canonical["aliases"].update(
+            alias for alias, keys in lookup.items()
+            if alias.startswith("label-") and target in keys
+        )
+        renamed[key] = target
+    teams = {team: [renamed.get(key, key) for key in members]
+             for team, members in teams.items()}
+    return people, teams
+
+
 def title_match(target, title):
     base = re.sub(r"^(劇場版|剧场版|映画)", "", norm(title))
     return bool(target) and (base == target or (len(target) >= 4 and base.startswith(target)))

@@ -110,6 +110,34 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(len(calls), len(menus))
         self.assertTrue(all(not r for r in rows.values()))
 
+    def test_couple_nomination_members(self):
+        def fixture(a, b):
+            return BeautifulSoup(f"""<table><tr>
+              <td class="col-rank">1</td><td class="col-avatar">
+              <img class="nom-chara-avatar" src="/avatar/main/45.png">
+              <img class="nom-chara-avatar" src="/avatar/main/62.png"></td>
+              <td class="col-name">{a}<span class="nom-cp-amp">&amp;</span>{b}</td>
+              <td class="col-series">Work</td><td class="col-ballots">12</td>
+              </tr></table>""", "html.parser")
+        from scripts.match import roster
+        path = "/statistics/2026/nomination_period/couples"
+        cn, jp = [extract(fixture(a, b), path) for a, b in [("甲", "乙"), ("A", "B")]]
+        self.assertEqual(len(cn), 1)
+        self.assertEqual(cn[0][1:4], [["甲", "乙"], "Work", "45_62"])
+        people, teams = roster({path: list(zip(cn, jp))})
+        self.assertEqual(set(people), {identity("i", "A", "Work", "甲", "Work"),
+                                      identity("i", "B", "Work", "乙", "Work")})
+        self.assertFalse(teams)
+        self.assertTrue(all(not any(a.startswith("asset-") for a in p["aliases"])
+                            for p in people.values()))
+        bad = fixture("A", "B")
+        for img in bad.select("img"):
+            img.decompose()
+        self.assertEqual(extract(bad, path)[0][3], "")
+        bad.select_one(".nom-cp-amp").decompose()
+        with self.assertRaises(ValueError):
+            extract(bad, path)
+
     def test_ambiguous_alias(self):
         alias = identity("label", "AA", "B")
         self.assertNotEqual(alias, identity("label", "A", "AB"))

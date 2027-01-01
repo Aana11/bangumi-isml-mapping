@@ -16,6 +16,14 @@ def identity(kind, *fields):
 def roster(pages):
     people, teams = {}, defaultdict(list)
     for path, pairs in pages.items():
+        if path.endswith("/nomination_period/couples"):
+            # Keep the source row count and bilingual alignment intact, while
+            # indexing members as individuals. Nomination avatar IDs verify
+            # member order during collection; result/gallery identities own
+            # public asset lookups, just as for other nomination participants.
+            pairs = [([cn[0], [cn[1][i]], cn[2], "", cn[4]],
+                      [jp[0], [jp[1][i]], jp[2], "", jp[4]])
+                     for cn, jp in pairs for i in range(2)]
         for cn, jp in pairs:
             if not all(norm(x[2]) and norm(x[1][0]) for x in (cn, jp)):
                 raise ValueError("missing name or work")

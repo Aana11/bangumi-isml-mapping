@@ -100,7 +100,24 @@ def extract(b, path):
                         rank, name, series, ballots = [x.get_text(strip=True) for x in cells]
                     else:
                         raise ValueError("missing nomination row field")
-                    rows.append([f"{t}/{i}/{rank}/{ballots}", [name], series, "", ""])
+                    if path.endswith("/couples"):
+                        # A couple is one source record, but has two people.
+                        # The official separator and (when available) paired
+                        # avatar IDs establish the same member order in both
+                        # languages. Never infer IDs from the paired label.
+                        member_field = fields[1] if all(fields) else cells[1]
+                        members = list(member_field.stripped_strings)
+                        if (len(member_field.select(".nom-cp-amp")) != 1 or
+                                len(members) != 3 or members[1] != "&"):
+                            raise ValueError("unrecognized couple nomination")
+                        images = tr.select("td.col-avatar img.nom-chara-avatar")
+                        assets = [re.search(r"/avatar/main/(\d+)\.", image["src"]) for image in images]
+                        if images and (len(assets) != 2 or not all(assets)):
+                            raise ValueError("unrecognized couple nomination avatars")
+                        asset = "_".join(x[1] for x in assets) if assets else ""
+                        rows.append([f"{t}/{i}/{rank}/{ballots}", members[::2], series, asset, ""])
+                    else:
+                        rows.append([f"{t}/{i}/{rank}/{ballots}", [name], series, "", ""])
     else:
         for i, tag in enumerate(b.select(".contestantName")):
             image = tag.parent.parent.select_one('img[src*="/avatar/"]')

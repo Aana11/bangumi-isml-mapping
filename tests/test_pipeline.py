@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 
 from scripts.match import identity
 from scripts.query import resolve
-from scripts.sources import extract
+from scripts.sources import extract, nomination_pages
 from scripts.update import build
 
 
@@ -91,6 +91,24 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(extract(BeautifulSoup(html, "html.parser"), path), expected)
         no_avatar = html.replace('<td class="col-avatar"><img src="/avatar/main/3089.png"></td>', "")
         self.assertEqual(extract(BeautifulSoup(no_avatar, "html.parser"), path), expected)
+
+    def test_nomination_navigation_across_leagues(self):
+        base = "/statistics/2026/nomination_period/"
+        calls = []
+        menus = {"default": ["other", "nova summer split"],
+                 "other": ["default", "nova summer split", "athlete exhibition"],
+                 "nova summer split": ["other", "nova spring split", "stella"],
+                 "nova spring split": ["nova summer split", "stella"],
+                 "stella": ["default"], "athlete exhibition": ["other"]}
+        def fetch(path, lang):
+            calls.append((path, lang))
+            links = "".join(f'<a href="{base}{x}">{x}</a>' for x in menus[path[len(base):]])
+            links += '<a href="/statistics/2026/sapphire/default">Results</a>'
+            return BeautifulSoup(links, "html.parser")
+        rows = nomination_pages(base + "default", fetch)
+        self.assertEqual(set(rows), {base + k for k in menus if k != "default"})
+        self.assertEqual(len(calls), len(menus))
+        self.assertTrue(all(not r for r in rows.values()))
 
     def test_ambiguous_alias(self):
         alias = identity("label", "AA", "B")

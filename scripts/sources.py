@@ -124,6 +124,33 @@ def season(home):
     return active.pop()
 
 
+def links(b, start):
+    return sorted({a["href"] for a in b.select("a[href]") if a["href"].startswith(start)
+                   and "?" not in a["href"]})
+
+
+def nomination_pages(default, fetch):
+    # The roster menu is scoped to the selected league. Follow every official
+    # nomination link (including empty/unpublished rosters), not just the
+    # links visible on the default page; retain parsed CN rows for collection.
+    base = default.removesuffix("default")
+    queue = [default]
+    seen = set()
+    rows = {}
+    while queue:
+        path = queue.pop(0)
+        if path in seen:
+            continue
+        seen.add(path)
+        page = fetch(path, "zh_hans")
+        queue.extend(p for p in links(page, base) if p not in seen and p not in queue)
+        if path != default:
+            rows[path] = extract(page, path)
+    if not rows:
+        raise ValueError("empty nomination navigation")
+    return rows
+
+
 def collect(year=None, resume=False, previous=None):
     robots = requests.get(HOST + "/robots.txt", timeout=30)
     robots.raise_for_status()
@@ -150,10 +177,6 @@ def collect(year=None, resume=False, previous=None):
             raise ValueError(f"HTTP {r.status_code} on {path}")
         return BeautifulSoup(r.content, "html.parser", from_encoding="utf-8")
 
-    def links(b, start):
-        return sorted({a["href"] for a in b.select("a[href]") if a["href"].startswith(start)
-                       and "?" not in a["href"]})
-
     home = fetch("/", "zh_hans")
     detected = season(home)
     if detected != season(fetch("/", "ja")) or year not in (None, detected):
@@ -166,8 +189,12 @@ def collect(year=None, resume=False, previous=None):
     if not stages:
         raise ValueError("season navigation missing")
     pages = ["/gallery"]
+    nominations = {}
     for stage in stages:
-        if stage.endswith("/default"):
+        if stage.endswith("/nomination_period/default"):
+            nominations = nomination_pages(stage, fetch)
+            pages.extend(sorted(nominations))
+        elif stage.endswith("/default"):
             children = [p for p in links(fetch(stage, "zh_hans"), stage[:-7]) if p != stage]
             if not children:
                 raise ValueError("empty stage navigation")
@@ -181,7 +208,11 @@ def collect(year=None, resume=False, previous=None):
     for path in dict.fromkeys(pages):
         if path in out:
             continue
-        cn, jp = [extract(fetch(path, lang), path) for lang in ("zh_hans", "ja")]
+        if path in nominations:
+            cn = nominations[path]
+        else:
+            cn = extract(fetch(path, "zh_hans"), path)
+        jp = extract(fetch(path, "ja"), path)
         if not cn and "nomination_period" not in path:
             raise ValueError("empty " + path)
         if len(cn) != len(jp) or any(a[0] != b[0] or a[3:] != b[3:] for a, b in zip(cn, jp)):

@@ -48,24 +48,58 @@ def archive(info=None):
     return target, digest
 
 
+def gallery_members(name_field):
+    # Each displayed primary label begins a member, with any following alias
+    # spans belonging to that member. Keep primary labels first for stable keys.
+    labels = []
+    for label in name_field.select(".alt-name-text, .alt-alias"):
+        value = label.get_text(strip=True)
+        if not value:
+            raise ValueError("empty gallery name")
+        if "alt-name-text" in label.get("class", []):
+            labels.append([value])
+        elif labels:
+            labels[-1].append(value)
+        else:
+            raise ValueError("gallery alias without primary name")
+    return labels or [[name.strip()] for name in name_field.get_text().strip().split(" & ")]
+
+
 def extract(b, path):
     rows = []
     if path == "/gallery":
         for card in b.select("article.gallery-hall-card"):
-            num, name, series, _ = card.stripped_strings
-            asset = card.a["href"].split("/")[-1]
-            ids = re.match(r"^\d{4}_([0-9_]+)", asset)[1].strip("_").split("_")
-            members = name.split(" & ")
-            if len(members) != len(ids):
+            index = card.select_one(".honor-card-index")
+            name = card.select_one(".winner_name")
+            work = card.select_one(".honor-card-work")
+            link = card.select_one("a[data-lightbox][href]")
+            if not all((index, name, work, link)):
+                raise ValueError("missing gallery card field")
+            num, series = index.get_text(strip=True), work.get_text(strip=True)
+            asset = re.match(r"^\d{4}_([0-9_]+)", link["href"].split("/")[-1])
+            if not asset:
+                raise ValueError("invalid gallery asset " + num)
+            ids = asset[1].strip("_").split("_")
+            members = gallery_members(name)
+            if len(members) != len(ids) or not all(member[0] for member in members):
                 raise ValueError("team mismatch " + num)
             for i, member in enumerate(members):
-                rows.append([num + "/" + str(i), [member], series, ids[i], card.a["data-lightbox"]])
+                rows.append([num + "/" + str(i), member, series, ids[i], link["data-lightbox"]])
     elif "nomination_period" in path:
         for t, table in enumerate(b.select("table")):
             for i, tr in enumerate(table.select("tr")):
-                cells = [x.get_text(strip=True) for x in tr.select("td")]
+                cells = tr.select("td")
                 if cells:
-                    rank, name, series, ballots = cells
+                    # The official tables now include an avatar column. The
+                    # original four data fields retain their semantic classes.
+                    fields = [tr.select_one("td.col-" + key) for key in
+                              ("rank", "name", "series", "ballots")]
+                    if all(fields):
+                        rank, name, series, ballots = [x.get_text(strip=True) for x in fields]
+                    elif not any(fields) and len(cells) == 4:
+                        rank, name, series, ballots = [x.get_text(strip=True) for x in cells]
+                    else:
+                        raise ValueError("missing nomination row field")
                     rows.append([f"{t}/{i}/{rank}/{ballots}", [name], series, "", ""])
     else:
         for i, tag in enumerate(b.select(".contestantName")):
@@ -76,7 +110,6 @@ def extract(b, path):
                          list(tag.stripped_strings), tag.parent.select_one(".contestantSeries").get_text(strip=True),
                          match[1] if match else "", ""])
     return rows
-
 
 def season(home):
     # The active charter disambiguates links retained from older seasons.

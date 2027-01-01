@@ -50,11 +50,47 @@ class Pipeline(unittest.TestCase):
 
     def test_member_split(self):
         html = """<article class="gallery-hall-card"><a data-lightbox="2026"
-          href="/2026_45_62_couples.png">NO.3</a><div>A &amp; B</div><div>W</div><div>Prize</div></article>"""
+          href="/2026_45_62_couples.png"></a><span class="honor-card-index">NO.3</span>
+          <div class="winner_name"><span class="alt-name-text">A</span><span class="alt-alias">Alias A</span>
+          &amp; <span class="alt-name-text">B</span><span class="alt-alias">Alias B</span></div>
+          <div class="honor-card-work">W</div><div class="honor-card-honor-key">Prize</div></article>"""
         rows = extract(BeautifulSoup(html, "html.parser"), "/gallery")
-        self.assertEqual([r[3] for r in rows], ["45", "62"])
+        self.assertEqual(rows, [["NO.3/0", ["A", "Alias A"], "W", "45", "2026"],
+                                ["NO.3/1", ["B", "Alias B"], "W", "62", "2026"]])
+        plain = html.replace('<span class="alt-name-text">A</span><span class="alt-alias">Alias A</span>', 'A').replace('<span class="alt-name-text">B</span><span class="alt-alias">Alias B</span>', 'B')
+        self.assertEqual([r[1] for r in extract(BeautifulSoup(plain, "html.parser"), "/gallery")],
+                         [["A"], ["B"]])
         with self.assertRaises(ValueError):
             extract(BeautifulSoup(html.replace("_62", ""), "html.parser"), "/gallery")
+
+    def test_gallery_alias_identity(self):
+        def fixture(main, alias, work):
+            return BeautifulSoup(f"""<article class="gallery-hall-card">
+                <a data-lightbox="2026" href="/2026_477_winner.png"></a>
+                <span class="honor-card-index">NO.1</span>
+                <div class="winner_name"><span class="alt-name-text">{main}</span>{alias}</div>
+                <div class="honor-card-work">{work}</div>
+                <div class="honor-card-honor-key">Prize</div><span>Decorative text</span>
+                </article>""", "html.parser")
+        from scripts.match import roster
+        original = [extract(fixture(main, "", work), "/gallery")[0] for main, work in
+                    [("理查一世", "Fate系列"), ("リチャード1世", "Fateシリーズ")]]
+        updated = [extract(fixture(main, '<span class="alt-alias">Saber</span>', work), "/gallery")[0]
+                   for main, work in [("理查一世", "Fate系列"), ("リチャード1世", "Fateシリーズ")]]
+        before, _ = roster({"/gallery": [original]})
+        after, _ = roster({"/gallery": [updated]})
+        self.assertEqual(before.keys(), after.keys())
+        self.assertIn("saber", next(iter(after.values()))["names"])
+
+    def test_nomination_avatar_column(self):
+        html = """<table><tr><th>Rank</th><th>Avatar</th><th>Name</th><th>Series</th><th>Ballots</th></tr>
+          <tr><td class="col-rank">-</td><td class="col-avatar"><img src="/avatar/main/3089.png"></td>
+          <td class="col-name">One</td><td class="col-series">Work</td><td class="col-ballots">Auto</td></tr></table>"""
+        path = "/statistics/2026/nomination_period/x"
+        expected = [["0/1/-/Auto", ["One"], "Work", "", ""]]
+        self.assertEqual(extract(BeautifulSoup(html, "html.parser"), path), expected)
+        no_avatar = html.replace('<td class="col-avatar"><img src="/avatar/main/3089.png"></td>', "")
+        self.assertEqual(extract(BeautifulSoup(no_avatar, "html.parser"), path), expected)
 
     def test_ambiguous_alias(self):
         alias = identity("label", "AA", "B")
